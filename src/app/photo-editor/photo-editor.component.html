@@ -1,7 +1,9 @@
 <div class="editor-container" #templateContainer>
   <div class="template-wrapper">
     <!-- Conteneur avec le fond du template -->
-    <div class="template-background" style="background-image: url('assets/images/template.jpeg')">
+    <div class="template-background">
+      <!-- Image de fond du template -->
+      <img src="assets/images/template.jpeg" alt="Template" class="template-image">
       <!-- Photo de l'utilisateur -->
       <img 
         *ngIf="selectedPhoto"
