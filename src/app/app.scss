@@ -1,3 +1,11 @@
+/* Styles de débogage */
+:host {
+  display: block;
+  border: 2px solid red;
+  padding: 1rem;
+  background-color: #f0f0f0;
+}
+
 /* Styles globaux */
 :root {
   --primary-color: #24315c;

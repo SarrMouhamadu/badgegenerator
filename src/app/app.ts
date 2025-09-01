@@ -11,4 +11,9 @@ import { PhotoEditorComponent } from './photo-editor/photo-editor.component';
 })
 export class App {
   title = 'Photo Badge Generator';
+  
+  constructor() {
+    console.log('App component initialized');
+    console.log('Title:', this.title);
+  }
 }

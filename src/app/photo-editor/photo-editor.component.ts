@@ -43,11 +43,64 @@ export class PhotoEditorComponent {
     this.isProcessing = true;
     
     try {
-      const dataUrl = await toPng(this.templateContainer.nativeElement);
+      // Créer un canvas pour dessiner l'image finale
+      const canvas = document.createElement('canvas');
+      const container = this.templateContainer.nativeElement;
+      const templateImg = container.querySelector('.template-image') as HTMLImageElement;
+      
+      // Attendre que l'image du template soit chargée
+      await new Promise((resolve) => {
+        if (templateImg.complete) {
+          resolve(true);
+        } else {
+          templateImg.onload = resolve;
+        }
+      });
+      
+      // Définir la taille du canvas
+      canvas.width = templateImg.naturalWidth;
+      canvas.height = templateImg.naturalHeight;
+      
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        throw new Error('Impossible de créer le contexte du canvas');
+      }
+      
+      // Dessiner le template
+      ctx.drawImage(templateImg, 0, 0, canvas.width, canvas.height);
+      
+      // Si une photo utilisateur est sélectionnée, la dessiner par-dessus
+      if (this.selectedPhoto) {
+        const userPhoto = container.querySelector('.user-photo') as HTMLImageElement;
+        if (userPhoto) {
+          // Calculer la position et la taille du cercle
+          const circleSize = Math.min(canvas.width, canvas.height) * 0.45;
+          const circleX = canvas.width / 2;
+          const circleY = canvas.height * 0.32 + (circleSize / 2);
+          
+          // Créer un masque circulaire
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(circleX, circleY, circleSize / 2, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          
+          // Dessiner la photo utilisateur
+          const photoX = circleX - (circleSize / 2);
+          const photoY = circleY - (circleSize / 2);
+          ctx.drawImage(userPhoto, photoX, photoY, circleSize, circleSize);
+          ctx.restore();
+        }
+      }
+      
+      // Télécharger l'image
+      const dataUrl = canvas.toDataURL('image/png');
       const link = document.createElement('a');
-      link.download = 'photo-badge.png';
+      link.download = 'photo-badge-' + new Date().getTime() + '.png';
       link.href = dataUrl;
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
     } catch (error) {
       console.error('Erreur lors de la génération de l\'image:', error);
     } finally {
