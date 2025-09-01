@@ -1,0 +1,48 @@
+<div class="editor-container" #templateContainer>
+  <div class="template-wrapper">
+    <!-- Conteneur avec le fond du template -->
+    <div class="template-background" style="background-image: url('assets/images/template.jpeg')">
+      <!-- Photo de l'utilisateur -->
+      <img 
+        *ngIf="selectedPhoto"
+        [src]="selectedPhoto" 
+        alt="Photo utilisateur"
+        class="user-photo"
+      >
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="file-input-container">
+      <label for="photo-upload" class="file-upload-button">
+        <span>Choisir une photo</span>
+        <input 
+          #photoInput
+          id="photo-upload" 
+          type="file" 
+          accept="image/*" 
+          (change)="onFileSelected($event)"
+          class="file-input"
+        >
+      </label>
+    </div>
+
+    <div class="action-buttons">
+      <button 
+        class="download-button" 
+        (click)="downloadImage()" 
+        [disabled]="!selectedPhoto || isProcessing"
+      >
+        {{ isProcessing ? 'Traitement...' : 'Télécharger' }}
+      </button>
+      
+      <button 
+        class="reset-button" 
+        (click)="reset()" 
+        [disabled]="!selectedPhoto"
+      >
+        Réinitialiser
+      </button>
+    </div>
+  </div>
+</div>
