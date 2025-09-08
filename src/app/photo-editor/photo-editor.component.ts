@@ -15,19 +15,35 @@ export class PhotoEditorComponent {
   @ViewChild('templateContainer') templateContainer!: ElementRef;
   @ViewChild('photoInput') photoInput!: ElementRef<HTMLInputElement>;
   
-
   selectedPhoto: string | ArrayBuffer | null = null;
   isProcessing = false;
+  dragOver = false;
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files[0]) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        this.selectedPhoto = e.target?.result || null;
-      };
-      reader.readAsDataURL(input.files[0]);
+      this.processFile(input.files[0]);
     }
+  }
+  
+  private processFile(file: File): void {
+    // Vérifier le type de fichier
+    if (!file.type.startsWith('image/')) {
+      alert('Veuillez sélectionner un fichier image valide.');
+      return;
+    }
+    
+    // Vérifier la taille du fichier (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      alert('Le fichier est trop volumineux. Veuillez choisir une image de moins de 10MB.');
+      return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      this.selectedPhoto = e.target?.result || null;
+    };
+    reader.readAsDataURL(file);
   }
 
   reset(): void {
@@ -93,16 +109,22 @@ export class PhotoEditorComponent {
         }
       }
       
-      // Télécharger l'image
-      const dataUrl = canvas.toDataURL('image/png');
+      // Télécharger l'image avec une meilleure qualité
+      const dataUrl = canvas.toDataURL('image/png', 1.0);
       const link = document.createElement('a');
-      link.download = 'photo-badge-' + new Date().getTime() + '.png';
+      const timestamp = new Date().toISOString().slice(0, 19).replace(/[:-]/g, '');
+      link.download = `badge-${timestamp}.png`;
       link.href = dataUrl;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      
+      // Feedback de succès
+      console.log('Badge téléchargé avec succès!');
+      // Ici on pourrait ajouter une notification toast
     } catch (error) {
       console.error('Erreur lors de la génération de l\'image:', error);
+      alert('Une erreur s\'est produite lors de la génération du badge. Veuillez réessayer.');
     } finally {
       this.isProcessing = false;
     }

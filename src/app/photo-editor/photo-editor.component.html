@@ -1,3 +1,8 @@
+<div class="app-header">
+  <h1>Photo Badge Generator</h1>
+  <p>Créez votre badge personnalisé en quelques clics</p>
+</div>
+
 <div class="editor-container" #templateContainer>
   <div class="template-wrapper">
     <!-- Conteneur avec le fond du template -->
@@ -35,7 +40,8 @@
         (click)="downloadImage()" 
         [disabled]="!selectedPhoto || isProcessing"
       >
-        {{ isProcessing ? 'Traitement...' : 'Télécharger' }}
+        <span *ngIf="!isProcessing">Télécharger</span>
+        <span *ngIf="isProcessing">Génération...</span>
       </button>
       
       <button 
@@ -43,7 +49,7 @@
         (click)="reset()" 
         [disabled]="!selectedPhoto"
       >
-        Réinitialiser
+Réinitialiser
       </button>
     </div>
   </div>
